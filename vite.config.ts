@@ -3,5 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['@0xdoublesharp/bin-packing-wasm'] },
   test: { include: ['tests/**/*.test.ts'] },
 })
