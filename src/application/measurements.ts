@@ -3,23 +3,23 @@ export const unitsPerInch = 64
 
 export function parseInches(input: string): number {
   const text = input.trim().replace(/["″]$/, '').trim()
-  const mixed = /^(?:(\d+)[ -]+)?(\d+)\/(\d+)$/.exec(text)
-  if (mixed) {
-    const whole = Number(mixed[1] ?? 0)
-    const numerator = Number(mixed[2])
-    const denominator = Number(mixed[3])
+  const fraction = /^(?:(\d+)(?: +| *- *))?(\d+)\/(\d+)$/.exec(text)
+  const decimal = /^(\d*)(?:\.(\d{1,6})0*)?$/.exec(text)
+  const measurement = fraction ?? decimal
+  if (measurement && text) {
+    const [, whole = '', digits = '0', divisor] = measurement
+    const numerator = BigInt(digits)
+    const denominator = divisor === undefined ? 10n ** BigInt(digits.length) : BigInt(divisor)
+    const scale = BigInt(unitsPerInch)
+    const fractionTicks = numerator * scale
     if (
-      denominator > 0 &&
-      unitsPerInch % denominator === 0 &&
-      Number.isSafeInteger(numerator) &&
-      (!mixed[1] || numerator < denominator)
+      denominator > 0n &&
+      (!fraction || !whole || numerator < denominator) &&
+      fractionTicks % denominator === 0n
     ) {
-      return whole * unitsPerInch + numerator * (unitsPerInch / denominator)
+      const ticks = Number(BigInt(whole || '0') * scale + fractionTicks / denominator)
+      if (Number.isSafeInteger(ticks)) return ticks
     }
-  }
-  if (/^(?:\d+|\d*\.\d{1,6})$/.test(text)) {
-    const ticks = Number(text) * unitsPerInch
-    if (Number.isSafeInteger(ticks)) return ticks
   }
   throw new Error('Use inches to 1/64 precision, such as 12 or 12 1/2.')
 }
