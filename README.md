@@ -11,3 +11,13 @@ cd experiments/optimizer
 npm ci --ignore-scripts
 npm test
 ```
+
+## Check the application rules
+
+Use Node.js 22.12 or later. The [application layer](src/application) validates project inputs and ranks cutting plans. The Vite entry point currently displays the project title.
+
+```sh
+npm ci
+npm run check
+npm run format:check
+```

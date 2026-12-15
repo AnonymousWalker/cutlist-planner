@@ -1,0 +1,57 @@
+import { prepare, type Job, type Project } from './project'
+
+export type Rectangle = { x: number; y: number; width: number; height: number }
+export type Part = Rectangle & { row: number }
+export type Cut = { piece: Rectangle; axis: 'vertical' | 'horizontal'; offset: number }
+export type Layout = {
+  stock: number
+  parts: Part[]
+  offcuts: Rectangle[]
+  cuts: Cut[]
+}
+export type Candidate = { layouts: Layout[]; unplaced: number[] }
+export type Optimizer = (job: Job) => Promise<Candidate[]>
+
+function score(job: Job, candidate: Candidate) {
+  let used = 0,
+    area = 0,
+    cuts = 0,
+    placed = 0
+  for (const sheet of candidate.layouts) {
+    const stock = job.stock[sheet.stock]
+    if (!stock) throw new Error('Unknown stock sheet.')
+    area += stock.length * stock.width
+    cuts += sheet.cuts.length
+    placed += sheet.parts.length
+    for (const part of sheet.parts) used += part.width * part.height
+  }
+  const missing = candidate.unplaced.reduce((sum, n) => sum + n, 0)
+  return { ...candidate, job, used, area, waste: area - used, cuts, placed, missing }
+}
+export type Plan = ReturnType<typeof score>
+
+export function choose(job: Job, candidates: Candidate[], priority: Project['priority']) {
+  const plans = candidates.map((candidate) => score(job, candidate))
+  const complete = plans.filter((p) => p.missing === 0)
+  // Until Q19 is resolved, keep the full-inventory solver's first partial
+  // result and only compare alternatives fulfilling the same demand.
+  const baseline = plans[0]
+  if (!baseline) throw new Error('The optimizer returned no plans.')
+  const pool = complete.length
+    ? complete
+    : plans.filter((p) => p.unplaced.every((n, i) => n === baseline.unplaced[i]))
+  return pool.reduce((a, b) => {
+    const waste = a.waste - b.waste
+    const cuts = a.cuts - b.cuts
+    return (priority === 'waste' ? waste || cuts : cuts || waste) <= 0 ? a : b
+  })
+}
+
+export function createPlanner(optimize: Optimizer) {
+  return async (project: Project) => {
+    const job = prepare(project)
+    return choose(job, await optimize(job), project.priority)
+  }
+}
+
+export type Planner = ReturnType<typeof createPlanner>
