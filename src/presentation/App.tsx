@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { Pencil, Printer } from 'lucide-react'
 import type { Planner, Plan } from '../application/planning'
 import type { Project } from '../application/project'
 import { Editor } from './Editor'
@@ -67,6 +67,17 @@ export function App({ plan }: { plan: Planner }) {
             />
             <button aria-label="Rename project" onClick={() => title.current?.select()}>
               <Pencil />
+            </button>
+          </div>
+          <div className="actions">
+            <button
+              aria-label="Print plan"
+              className="print"
+              disabled={!current || !calculation.plan.layouts.length}
+              onClick={() => window.print()}
+            >
+              <Printer />
+              <span>Print plan</span>
             </button>
           </div>
         </nav>

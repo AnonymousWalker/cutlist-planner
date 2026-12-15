@@ -7,10 +7,13 @@ test.beforeEach(async ({ page }) => {
 test('recalculates offline and reports unplaced panels', async ({ page, context }) => {
   await context.setOffline(true)
   await page.getByLabel('Panel 1 length').fill('100')
+  await expect(page.getByRole('button', { name: 'Print plan' })).toBeDisabled()
   await page.getByRole('button', { name: 'Calculate plan' }).click()
   await expect(page.getByText('Incomplete · 2 unplaced').first()).toBeVisible()
   await page.getByRole('button', { name: 'Cut list' }).click()
   await expect(page.locator('.workspace tbody tr').first()).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.paper .warning').first()).toContainText('Side')
 })
 
 test('real solver switches between fewer cuts and less waste on identical stock', async ({

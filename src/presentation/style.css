@@ -130,6 +130,26 @@ nav {
 .title svg {
   width: 14px;
 }
+.actions {
+  margin-left: auto;
+  gap: 9px;
+  font-size: 13px;
+}
+.actions button {
+  border: 1px solid #d9dfe9;
+  padding: 0 14px;
+  height: 36px;
+  box-shadow: 0 1px 2px #12274708;
+}
+.actions .print {
+  background: #21314a;
+  color: white;
+  border-color: #21314a;
+}
+.actions .print:hover:not(:disabled) {
+  background: #304663;
+  color: white;
+}
 main {
   display: grid;
   grid-template-columns: clamp(380px, 31vw, 455px) minmax(0, 1fr);
@@ -653,6 +673,9 @@ th {
 .stale .workspace {
   opacity: 0.58;
 }
+.paper {
+  display: none;
+}
 @media (min-width: 1001px) {
   .results {
     min-height: min(920px, calc(100dvh - 121px));
@@ -894,6 +917,52 @@ th {
   }
   .summary strong {
     font-size: 17px;
+  }
+}
+@media print {
+  :root {
+    background: white;
+    print-color-adjust: exact;
+  }
+  header,
+  .notice,
+  .editor,
+  .results > :not(.paper),
+  .message {
+    display: none;
+  }
+  main,
+  .results,
+  .paper {
+    display: block;
+    padding: 0;
+    min-height: 0;
+  }
+  body:has(.expanded) {
+    overflow: visible;
+  }
+  article + article {
+    break-before: page;
+  }
+  .paper p,
+  .paper .warning {
+    margin-block: 8px;
+  }
+  .cuts {
+    overflow: visible;
+    max-height: none;
+  }
+  .paper .diagram {
+    max-height: 40vh;
+    height: auto;
+  }
+  td,
+  th {
+    padding: 5px 10px;
+    font-size: 10pt;
+  }
+  tr {
+    break-inside: avoid;
   }
 }
 @media (min-width: 1001px) and (max-height: 820px) {

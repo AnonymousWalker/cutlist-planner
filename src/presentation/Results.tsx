@@ -363,6 +363,24 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
           <div className="message">No panels placed. Check sheet sizes and grain settings.</div>
         )}
       </section>
+      {!stale && (
+        <div className="paper">
+          {plan.layouts.map((item, i) => (
+            <article key={i}>
+              <h2>
+                {project.name} · Sheet {i + 1} of {plan.layouts.length}
+              </h2>
+              <p>
+                {plan.job.material} · {inches(plan.job.thickness)}″ thick · Kerf{' '}
+                {inches(plan.job.kerf)}″ · Grain →
+              </p>
+              {issues}
+              <Diagram sheet={item} plan={plan} selected={null} highlight={() => {}} />
+              <Cuts sheet={item} plan={plan} />
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

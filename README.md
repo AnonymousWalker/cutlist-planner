@@ -4,6 +4,8 @@ Enter rectangular panels, sheet sizes and quantities. Choose **Least waste** or 
 
 Use the sheet controls to inspect each layout and its ordered cut list. Hover a panel row to highlight its pieces.
 
+Print the current plan to take it to the workshop. After changing dimensions, recalculate before printing. Incomplete plans list the missing panels on each printed sheet.
+
 ## Run locally
 
 Use Node.js 22.12 or later. Install Chrome for browser tests or set `CHROME_PATH` to a Chromium executable.
