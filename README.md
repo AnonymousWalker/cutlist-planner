@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram.
+Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram. Open **Panel and offcut dimensions** to read sizes and quantities for the selected sheet.
 
 The browser saves one working draft automatically. Use **Save as** to download a project before replacing it, or **Open** to transfer a project from another device. The file stores the inputs and settings. Reopening recalculates the layout, so keep a printout of the original sequence for a job in progress.
 
@@ -24,7 +24,7 @@ The browser saves one working draft automatically. Use **Save as** to download a
 | [Presentation](src/presentation) | React components, responsive CSS, SVG layouts, print views and input events |
 | [Application](src/application) | Strict TypeScript types, Zod draft schema, inch conversion, grain rules, job validation, plan ranking and storage contracts |
 | [Infrastructure](src/infrastructure) | Browser storage, JSON files and the Web Worker that runs the staged WebAssembly optimizer |
-| [Tests](tests) | Vitest unit and import checks, plus Playwright tests of the production build |
+| [Tests](tests) | Vitest unit and lint rule tests, plus Playwright tests of the production build |
 | [Experiment](experiments/optimizer) | Independent offline solver and cut replay harness with its own dependencies |
 
 Vite bundles the worker, WebAssembly and fonts into the static build. Once the optimizer loads, subsequent calculations can run offline. A fresh offline page load is outside the scaffold's scope.
@@ -36,12 +36,12 @@ npm run check
 npm run format:check
 ```
 
-The check runs Vitest, type-checks the application, builds it and launches Playwright against a temporary preview server on port 4173. Install Chrome or point `CHROME_PATH` at a Chromium executable. To build without launching a browser, run `npm run build`. Serve the resulting `dist/` directory at the web root with WebAssembly files served as `application/wasm`.
+The check runs Oxlint and Vitest, type-checks the application, builds it and launches Playwright against a temporary preview server on port 4173. Run `npm run lint` to check [layer boundaries](docs/adr/0002-pragmatic-layered-architecture.md#enforce-dependencies) separately. Install Chrome or point `CHROME_PATH` at a Chromium executable. To build without launching a browser, run `npm run build`. Serve the resulting `dist/` directory at the web root with WebAssembly files served as `application/wasm`.
 
 ## Scaffold limits
 
 - One material and thickness per project. Grain runs along the stock length. Dimensions use exact 1/64-inch increments. The preview accepts up to 100 panel rows, 30 stock rows, 500 panels total, 500 copies per row and dimensions up to 1,000 inches.
-- The solver samples a limited set of layouts. A different layout may save material or cuts. See the [validation report](docs/optimizer-validation.md).
+- With kerf enabled, both dimensions of each stock sheet must exceed twice the kerf. The solver samples a limited set of layouts. A different layout may save material or cuts. See the [validation report](docs/optimizer-validation.md).
 - Complete layouts always win. If all candidates are partial, the scaffold uses the first full-inventory result as a baseline and compares alternatives that leave the same panels unplaced. Ranking different subsets remains an open decision.
 - Drafts with changed inputs need recalculation before printing. The scaffold has no account, cloud sync or server fallback.
 

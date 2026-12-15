@@ -24,6 +24,7 @@ type EditorProps = {
   highlight: (row: number | null) => void
   selected: number | null
   busy: boolean
+  opening: boolean
 }
 
 function Grain({ panel, update }: { panel: Panel; update: (panel: Panel) => void }) {
@@ -79,7 +80,15 @@ function Fields({
   )
 }
 
-export function Editor({ project: p, edit, calculate, highlight, selected, busy }: EditorProps) {
+export function Editor({
+  project: p,
+  edit,
+  calculate,
+  highlight,
+  selected,
+  busy,
+  opening,
+}: EditorProps) {
   const replace = (index: number, panel: Panel) =>
     edit({ ...p, panels: p.panels.with(index, panel) })
   return (
@@ -87,7 +96,7 @@ export function Editor({ project: p, edit, calculate, highlight, selected, busy 
       className="editor card"
       onSubmit={(e) => {
         e.preventDefault()
-        calculate()
+        if (!opening) calculate()
       }}
     >
       <section>
@@ -247,7 +256,7 @@ export function Editor({ project: p, edit, calculate, highlight, selected, busy 
             </button>
           ))}
         </div>
-        <button className="primary" disabled={busy} type="submit">
+        <button className="primary" disabled={busy || opening} type="submit">
           <Play fill="currentColor" />
           {busy ? 'Calculating…' : 'Calculate plan'}
         </button>
