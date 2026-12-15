@@ -623,6 +623,26 @@ body:has(.expanded) {
 .legend .direction {
   margin-left: auto;
 }
+.piece-details {
+  padding: 10px 22px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  max-height: 25vh;
+  overflow: auto;
+}
+.piece-details summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
 .cuts {
   flex: 1;
   overflow: auto;

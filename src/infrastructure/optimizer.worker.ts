@@ -6,10 +6,9 @@ import { generate } from './solver'
 export type Result =
   { kind: 'success'; candidates: Candidate[] } | { kind: 'failure'; message: string }
 
-const ready = init()
 self.onmessage = async ({ data }: MessageEvent<Job>) => {
   try {
-    await ready
+    await init()
     self.postMessage({ kind: 'success', candidates: generate(data) } satisfies Result)
   } catch (error) {
     self.postMessage({
