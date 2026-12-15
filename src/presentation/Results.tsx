@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import type { Layout, Plan, Rectangle } from '../application/planning'
 import type { Project } from '../application/project'
-import { inches } from '../application/measurements'
+import { inches, parseInches } from '../application/measurements'
 import { color } from './Editor'
 
 function size(width: number, height: number) {
@@ -129,6 +129,27 @@ function Diagram({ plan, sheet, selected, highlight }: View & Selection) {
   )
 }
 
+function PieceList({ plan, sheet }: View) {
+  const counts = new Map<string, number>()
+  function add(label: string, piece: Rectangle) {
+    const description = label + ' · ' + size(piece.width, piece.height)
+    counts.set(description, (counts.get(description) ?? 0) + 1)
+  }
+  for (const part of sheet.parts) {
+    add('#' + (part.row + 1) + ' ' + plan.job.panels[part.row]?.label, part)
+  }
+  for (const offcut of sheet.offcuts) add('Offcut', offcut)
+  return (
+    <ul className="pieces">
+      {Array.from(counts, ([description, count]) => (
+        <li key={description}>
+          {description} · Qty {count}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Cuts({ sheet }: View) {
   return (
     <div className="cuts">
@@ -230,7 +251,8 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
         const row = project.panels[i]
         return n && row ? (
           <span key={i}>
-            {row.label || 'Panel ' + (i + 1)} · {row.length}″ × {row.width}″ · Qty {n}
+            {plan.job.panels[i]?.label} · {size(parseInches(row.length), parseInches(row.width))} ·
+            Qty {n}
           </span>
         ) : null
       })}
@@ -335,6 +357,10 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
                 </div>
               </div>
             )}
+            <details className="piece-details" key={index}>
+              <summary>Panel and offcut dimensions</summary>
+              <PieceList plan={plan} sheet={sheet} />
+            </details>
             <div className="legend">
               {plan.job.panels.map(
                 (panel, i) =>
