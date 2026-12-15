@@ -150,7 +150,7 @@ function PieceList({ plan, sheet }: View) {
   )
 }
 
-function Cuts({ sheet }: View) {
+function Cuts({ sheet, heading }: { sheet: Layout; heading?: string }) {
   return (
     <div className="cuts">
       {!sheet.cuts.length ? (
@@ -158,6 +158,11 @@ function Cuts({ sheet }: View) {
       ) : (
         <table>
           <thead>
+            {heading && (
+              <tr>
+                <th colSpan={4}>{heading}</th>
+              </tr>
+            )}
             <tr>
               <th>Cut</th>
               <th>Piece size</th>
@@ -349,7 +354,7 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
               )}
             </div>
             {list ? (
-              <Cuts sheet={sheet} plan={plan} />
+              <Cuts sheet={sheet} />
             ) : (
               <div className="canvas">
                 <div className="zoomed" style={{ width: zoom + '%', height: zoom + '%' }}>
@@ -392,7 +397,7 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
       {!stale && (
         <div className="paper">
           {plan.layouts.map((item, i) => (
-            <article key={i}>
+            <article key={i} className={missing ? 'incomplete' : undefined}>
               <h2>
                 {project.name} · Sheet {i + 1} of {plan.layouts.length}
               </h2>
@@ -402,7 +407,14 @@ export function Results({ plan, project, stale, ...selection }: ViewProps) {
               </p>
               {issues}
               <Diagram sheet={item} plan={plan} selected={null} highlight={() => {}} />
-              <Cuts sheet={item} plan={plan} />
+              <PieceList sheet={item} plan={plan} />
+              <Cuts
+                sheet={item}
+                heading={
+                  `Sheet ${i + 1} of ${plan.layouts.length} · ${plan.job.material} · ${inches(plan.job.thickness)}″ thick` +
+                  (missing ? ` · Incomplete · ${missing} unplaced` : '')
+                }
+              />
             </article>
           ))}
         </div>
