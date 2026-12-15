@@ -2,6 +2,8 @@
 
 Enter rectangular panels, sheet sizes and quantities. Choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. After the worker loads you can recalculate offline. Reloading restores the cabinet example.
 
+Use the sheet controls to inspect each layout and its ordered cut list. Hover a panel row to highlight its pieces.
+
 ## Run locally
 
 Use Node.js 22.12 or later. Install Chrome for browser tests or set `CHROME_PATH` to a Chromium executable.

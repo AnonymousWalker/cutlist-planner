@@ -436,6 +436,75 @@ h2 {
   border-radius: 3px;
   background: repeating-linear-gradient(-45deg, transparent 0 3px, currentColor 3px 4.5px);
 }
+.workspace {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+  min-height: 530px;
+}
+.workspace.expanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 4;
+  min-height: 0;
+  box-shadow: 0 0 0 30px #14243c77;
+}
+body:has(.expanded) {
+  overflow: hidden;
+}
+.toolbar,
+.sheet-info,
+.legend {
+  padding: 0 22px;
+}
+.toolbar {
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 59px;
+}
+.tabs {
+  gap: 24px;
+}
+.tabs button {
+  font-size: 14px;
+  color: #647189;
+  position: relative;
+  padding: 0 1px;
+  height: 58px;
+  border-radius: 0;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--blue);
+  font-weight: 630;
+}
+.tabs button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--blue);
+  bottom: -1px;
+  border-radius: 2px;
+}
+.tools {
+  color: #465873;
+  gap: 3px;
+}
+.tools .zoom {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding-inline: 2px;
+  min-width: 41px;
+}
+.tools button:last-child {
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 15px;
+  margin-left: 6px;
+}
 .sheet-info {
   font-size: 13px;
   gap: 8px;
@@ -469,6 +538,95 @@ h2 {
 .sheet-info em svg {
   width: 15px;
 }
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 365px;
+  overflow: auto;
+  background:
+    radial-gradient(#dce2ed 0.8px, transparent 0.9px) 0 0/15px 15px,
+    #f9fafc;
+  border-block: 1px solid #e8edf4;
+}
+.zoomed {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 3%;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #213149;
+}
+.dimensions {
+  font-weight: 550;
+  font-size: 16px;
+  fill: #44546a;
+}
+.part {
+  transition: opacity 0.15s;
+  cursor: pointer;
+}
+.part text {
+  pointer-events: none;
+}
+.legend {
+  min-height: 60px;
+  flex-wrap: wrap;
+  gap: 6px 19px;
+  color: #46566d;
+  font-weight: 500;
+  font-size: 12px;
+  padding-block: 10px;
+}
+.legend button,
+.legend span {
+  gap: 7px;
+  padding: 4px 0;
+  font-weight: 500;
+}
+.legend button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.legend button[aria-pressed='true'] {
+  color: var(--blue);
+}
+.legend .direction {
+  margin-left: auto;
+}
+.cuts {
+  flex: 1;
+  overflow: auto;
+  max-height: 65vh;
+}
+.cuts p {
+  padding: 20px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+th,
+td {
+  padding: 12px 18px;
+  border-block: 1px solid var(--line);
+}
+th {
+  font-weight: 570;
+  color: #4b5d73;
+  background: #f7f9fd;
+}
 .message {
   display: grid;
   place-items: center;
@@ -491,7 +649,8 @@ h2 {
   margin: 12px 2vw 0;
   justify-content: space-between;
 }
-.stale .summary {
+.stale .summary,
+.stale .workspace {
   opacity: 0.58;
 }
 @media (min-width: 1001px) {
@@ -587,6 +746,39 @@ h2 {
   .results {
     gap: 12px;
   }
+  .tabs {
+    gap: 12px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools button {
+    padding: 6px;
+  }
+  .tools button:last-child {
+    padding-left: 8px;
+    margin-left: 3px;
+  }
+  .sheet-info > span {
+    order: 1;
+    flex-basis: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  .sheet-info em {
+    font-size: 11px;
+  }
+  .zoomed {
+    padding: 1%;
+  }
+  .legend .direction {
+    margin-left: 0;
+  }
+  td,
+  th {
+    padding: 10px;
+    font-size: 12px;
+  }
 }
 @media (max-width: 800px) {
   nav {
@@ -618,6 +810,39 @@ h2 {
   }
   .summary {
     padding: 15px 0;
+  }
+  .workspace {
+    min-height: 0;
+  }
+  .canvas {
+    min-height: clamp(250px, 60vw, 440px);
+  }
+  .workspace.expanded .canvas {
+    min-height: 0;
+  }
+  .toolbar {
+    min-height: 52px;
+    padding-inline: 12px;
+  }
+  .tabs button {
+    height: 51px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tools button {
+    padding: 5px;
+  }
+  .tools button[aria-label='Fit to view'] {
+    display: none;
+  }
+  .sheet-info {
+    font-size: 12px;
+  }
+  .legend {
+    gap: 6px 12px;
+  }
+  .cuts {
+    max-height: 400px;
   }
   .editor section {
     padding-inline: clamp(10px, 3.5vw, 22px);
@@ -696,5 +921,14 @@ h2 {
   .results {
     min-height: calc(100dvh - 93px);
     gap: 14px;
+  }
+  .workspace {
+    min-height: 0;
+  }
+  .canvas {
+    min-height: 320px;
+  }
+  .zoomed {
+    padding: 1.5%;
   }
 }

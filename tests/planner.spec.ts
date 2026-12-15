@@ -9,6 +9,8 @@ test('recalculates offline and reports unplaced panels', async ({ page, context 
   await page.getByLabel('Panel 1 length').fill('100')
   await page.getByRole('button', { name: 'Calculate plan' }).click()
   await expect(page.getByText('Incomplete · 2 unplaced').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Cut list' }).click()
+  await expect(page.locator('.workspace tbody tr').first()).toBeVisible()
 })
 
 test('real solver switches between fewer cuts and less waste on identical stock', async ({
@@ -34,6 +36,12 @@ test('real solver switches between fewer cuts and less waste on identical stock'
   await page.getByRole('button', { name: 'Fewest cuts' }).click()
   await page.getByRole('button', { name: 'Calculate plan' }).click()
   await expect(page.locator('.summary strong').last()).toHaveText('13')
+  await page.getByRole('button', { name: 'Cut list' }).click()
+  const rows = page.locator('.workspace tbody tr')
+  const firstSheet = await rows.count()
+  await page.getByLabel('Next sheet').click()
+  expect(firstSheet + (await rows.count())).toBe(13)
+  await expect(page.getByText('Sheet 2 of 2', { exact: true })).toBeVisible()
 })
 
 test('fits desktop, tablet and phone viewports', async ({ page }) => {
@@ -70,4 +78,5 @@ test('uses exact kerf, grain locks and one material for multiple stock sizes', a
   await page.getByLabel('Sheet 2 width').fill('48')
   await calculate.click()
   await expect(page.getByText('All 2 panels placed')).toBeVisible()
+  await expect(page.locator('.sheet-info')).toContainText('Cherry')
 })
