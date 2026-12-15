@@ -135,6 +135,15 @@ nav {
   gap: 9px;
   font-size: 13px;
 }
+.saved {
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 12px;
+}
+.saved svg {
+  color: #278f72;
+}
 .actions button {
   border: 1px solid #d9dfe9;
   padding: 0 14px;

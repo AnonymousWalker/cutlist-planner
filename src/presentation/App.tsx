@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pencil, Printer } from 'lucide-react'
-import type { Planner, Plan } from '../application/planning'
+import { CheckCheck, Download, FolderOpen, Pencil, Printer, X } from 'lucide-react'
+import type { Planner, Plan, ProjectStore } from '../application/planning'
 import type { Project } from '../application/project'
 import { Editor } from './Editor'
 import { Results } from './Results'
@@ -11,11 +11,25 @@ type Calculation =
   | { kind: 'error'; message: string }
   | { kind: 'done'; input: Project; plan: Plan }
 
-export function App({ plan }: { plan: Planner }) {
-  const [project, edit] = useState(example)
+function restore(store: ProjectStore) {
+  try {
+    return { project: store.load() ?? example, failed: false }
+  } catch {
+    return { project: example, failed: true }
+  }
+}
+
+export function App({ plan, store }: { plan: Planner; store: ProjectStore }) {
+  const [initial] = useState(() => restore(store))
+  const [project, setProject] = useState(initial.project)
+  const [saved, setSaved] = useState(!initial.failed)
+  const [notice, setNotice] = useState(
+    initial.failed ? 'Could not restore the previous project. Showing an example.' : '',
+  )
   const [calculation, setCalculation] = useState<Calculation>({ kind: 'pending' })
   const [selected, select] = useState<number | null>(null)
   const [revision, setRevision] = useState(0)
+  const file = useRef<HTMLInputElement>(null)
   const title = useRef<HTMLInputElement>(null)
   const running = useRef(false)
   const busy = calculation.kind === 'pending'
@@ -41,8 +55,38 @@ export function App({ plan }: { plan: Planner }) {
     }
   }
   useEffect(() => {
-    void calculate(example)
-  }, [])
+    void calculate(initial.project)
+  }, [initial])
+
+  function edit(next: Project) {
+    if (JSON.stringify(project) === JSON.stringify(next)) return
+    setProject(next)
+    try {
+      store.save(next)
+      setSaved(true)
+    } catch {
+      setSaved(false)
+    }
+  }
+
+  async function open(blob: File) {
+    try {
+      const next = await store.read(blob)
+      if (
+        !window.confirm(
+          'Replace this workspace with “' +
+            next.name +
+            '”? Save a copy first if you need the current project.',
+        )
+      )
+        return
+      edit(next)
+      setNotice('')
+      await calculate(next)
+    } catch {
+      setNotice('Could not open this file. Select a Cutlist Planner project (.cutlist.json).')
+    }
+  }
 
   return (
     <>
@@ -70,6 +114,35 @@ export function App({ plan }: { plan: Planner }) {
             </button>
           </div>
           <div className="actions">
+            <span className="saved">
+              {saved ? (
+                <>
+                  <CheckCheck />
+                  Saved locally
+                </>
+              ) : (
+                'Not saved'
+              )}
+            </span>
+            <input
+              hidden
+              type="file"
+              accept=".json"
+              ref={file}
+              onChange={(e) => {
+                const blob = e.target.files?.[0]
+                e.target.value = ''
+                if (blob) void open(blob)
+              }}
+            />
+            <button aria-label="Open project" disabled={busy} onClick={() => file.current?.click()}>
+              <FolderOpen />
+              <span>Open</span>
+            </button>
+            <button aria-label="Save project as file" onClick={() => store.download(project)}>
+              <Download />
+              <span>Save as</span>
+            </button>
             <button
               aria-label="Print plan"
               className="print"
@@ -82,6 +155,14 @@ export function App({ plan }: { plan: Planner }) {
           </div>
         </nav>
       </header>
+      {notice && (
+        <div className="notice" role="alert">
+          {notice}
+          <button aria-label="Dismiss" onClick={() => setNotice('')}>
+            <X />
+          </button>
+        </div>
+      )}
       <main>
         <Editor
           project={project}

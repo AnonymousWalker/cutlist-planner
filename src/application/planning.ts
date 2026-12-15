@@ -55,3 +55,9 @@ export function createPlanner(optimize: Optimizer) {
 }
 
 export type Planner = ReturnType<typeof createPlanner>
+export type ProjectStore = {
+  load(): Project | null
+  save(project: Project): void
+  read(file: Blob): Promise<Project>
+  download(project: Project): void
+}

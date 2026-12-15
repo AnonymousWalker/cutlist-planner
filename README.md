@@ -1,19 +1,48 @@
 # Cutlist Planner
 
-Enter rectangular panels, sheet sizes and quantities. Choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. After the worker loads you can recalculate offline. Reloading restores the cabinet example.
-
-Use the sheet controls to inspect each layout and its ordered cut list. Hover a panel row to highlight its pieces.
-
-Print the current plan to take it to the workshop. After changing dimensions, recalculate before printing. Incomplete plans list the missing panels on each printed sheet.
+Cutlist Planner turns a list of rectangular panels and available sheets into a dimensioned layout, ordered guillotine cuts and a printable plan. The initial workspace contains a nine-panel base cabinet you can edit. All calculation and storage happen in the browser.
 
 ## Run locally
 
-Use Node.js 22.12 or later. Install Chrome for browser tests or set `CHROME_PATH` to a Chromium executable.
+Use Node.js 22.12 or later and npm. The scaffold was tested with Node.js 24.
 
 ```sh
 npm ci
-npm run check
 npm run dev
 ```
 
-The [application rules](src/application) select a plan from candidates produced by the [optimizer worker](src/infrastructure/optimizer.worker.ts). See the [architecture decision](docs/adr/0002-pragmatic-layered-architecture.md) and [independent offline experiment](docs/optimizer-validation.md).
+Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram.
+
+The browser saves one working draft automatically. Use **Save as** to download a project before replacing it, or **Open** to transfer a project from another device. The file stores the inputs and settings. Reopening recalculates the layout, so keep a printout of the original sequence for a job in progress.
+
+## Codebase
+
+[Pragmatic Layered Architecture](docs/adr/0002-pragmatic-layered-architecture.md) keeps the calculation rules independent of React, browser storage and the WebAssembly package. [The entry point](src/main.tsx) wires the dependencies together.
+
+| Location | Responsibility |
+| --- | --- |
+| [Presentation](src/presentation) | React components, responsive CSS, SVG layouts, print views and input events |
+| [Application](src/application) | Strict TypeScript types, Zod draft schema, inch conversion, grain rules, job validation, plan ranking and storage contracts |
+| [Infrastructure](src/infrastructure) | Browser storage, JSON files and the Web Worker that runs the staged WebAssembly optimizer |
+| [Tests](tests) | Vitest unit and import checks, plus Playwright tests of the production build |
+| [Experiment](experiments/optimizer) | Independent offline solver and cut replay harness with its own dependencies |
+
+Vite bundles the worker, WebAssembly and fonts into the static build. Once the optimizer loads, subsequent calculations can run offline. A fresh offline page load is outside the scaffold's scope.
+
+## Verify and build
+
+```sh
+npm run check
+npm run format:check
+```
+
+The check runs Vitest, type-checks the application, builds it and launches Playwright against a temporary preview server on port 4173. Install Chrome or point `CHROME_PATH` at a Chromium executable. To build without launching a browser, run `npm run build`. Serve the resulting `dist/` directory at the web root with WebAssembly files served as `application/wasm`.
+
+## Scaffold limits
+
+- One material and thickness per project. Grain runs along the stock length. Dimensions use exact 1/64-inch increments. The preview accepts up to 100 panel rows, 30 stock rows, 500 panels total, 500 copies per row and dimensions up to 1,000 inches.
+- The solver samples a limited set of layouts. A different layout may save material or cuts. See the [validation report](docs/optimizer-validation.md).
+- Complete layouts always win. If all candidates are partial, the scaffold uses the first full-inventory result as a baseline and compares alternatives that leave the same panels unplaced. Ranking different subsets remains an open decision.
+- Drafts with changed inputs need recalculation before printing. The scaffold has no account, cloud sync or server fallback.
+
+See the [first-release brief](docs/first-release.md) for product scope and the [pull request plan](docs/pr-plan.md) for review order, dependencies and acceptance checks.
