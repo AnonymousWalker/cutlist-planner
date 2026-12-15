@@ -30,6 +30,16 @@ function layout(tree: StagedTree2D, stock: number): Layout {
 }
 
 export function generate(job: Job) {
+  const tooNarrow = job.stock.findIndex(
+    (sheet) => Math.min(sheet.length, sheet.width) <= 2 * job.kerf,
+  )
+  if (tooNarrow !== -1) {
+    throw new Error(
+      'Sheet ' +
+        (tooNarrow + 1) +
+        ': the optimizer requires both dimensions to be greater than twice the saw kerf.',
+    )
+  }
   const demands = job.panels.map((part, index) => ({
     name: String(index),
     width: part.length,

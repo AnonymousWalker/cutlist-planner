@@ -19,12 +19,30 @@ describe('project input', () => {
     for (let n = 0; n <= 128; n++) expect(parseInches(inches(n))).toBe(n)
     expect(parseInches('23 5/8"')).toBe(parseInches('23.625'))
   })
-  it.each(['1/0', '-1', '4 9/8', '1/3', '2..3', '0.0001', ''])(
-    'rejects %s instead of rounding',
-    (value) => {
-      expect(() => parseInches(value)).toThrow()
-    },
-  )
+  it('prepares dimensions with equivalent fractions and trailing decimal zeros', () => {
+    const job = prepare({
+      ...input,
+      stock: [{ length: '48.6250000', width: '24', quantity: '2' }],
+      panels: [{ label: 'Door', length: '23 10/128', width: '12', quantity: '1', grain: 'length' }],
+    })
+    expect(job.stock[0]?.length).toBe(48 * 64 + 40)
+    expect(job.panels[0]?.length).toBe(23 * 64 + 5)
+  })
+  it.each([
+    '1/0',
+    '-1',
+    '4 9/8',
+    '4--1/2',
+    '1/3',
+    '1/128',
+    '2..3',
+    '0.0001',
+    '140737488355327.984374',
+    '9007199254740991/32',
+    '',
+  ])('rejects %s instead of rounding', (value) => {
+    expect(() => parseInches(value)).toThrow()
+  })
   it('locks cross-grain dimensions and respects disabled kerf', () => {
     const job = prepare(input)
     expect(job.panels[0]).toMatchObject({ length: 12 * 64, width: 20 * 64, canRotate: false })

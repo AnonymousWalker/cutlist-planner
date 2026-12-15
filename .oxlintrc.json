@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./lint/layers.mjs"],
+  "categories": { "correctness": "error" },
+  "rules": { "layers/dependencies": "error", "typescript/no-require-imports": "error" },
+  "overrides": [
+    {
+      "files": ["src/application/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "globals": [
+              "window",
+              "document",
+              "localStorage",
+              "sessionStorage",
+              "indexedDB",
+              "navigator",
+              "Worker",
+              "fetch",
+              "self"
+            ],
+            "checkGlobalObject": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/presentation/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "globals": ["localStorage", "sessionStorage", "indexedDB", "Worker"],
+            "checkGlobalObject": true
+          }
+        ]
+      }
+    }
+  ]
+}
