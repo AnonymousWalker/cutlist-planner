@@ -1,0 +1,13 @@
+{
+  "name": "cutlist-optimizer-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node check.mjs"
+  },
+  "dependencies": {
+    "@0xdoublesharp/bin-packing-wasm": "0.8.0",
+    "playwright-core": "1.66.0"
+  },
+  "description": "Offline validation of staged guillotine plans in a browser worker"
+}
