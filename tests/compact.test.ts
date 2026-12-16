@@ -3,6 +3,13 @@ import { choose, type Layout, type Rectangle } from '../src/application/planning
 import type { Job } from '../src/application/project'
 import { compact } from '../src/infrastructure/compact'
 
+function expectMatchingRectangles(replayed: Rectangle[], reported: Rectangle[]) {
+  const byGeometry = (a: Rectangle, b: Rectangle) =>
+    a.x - b.x || a.y - b.y || a.width - b.width || a.height - b.height
+
+  expect(replayed.toSorted(byGeometry)).toEqual(reported.toSorted(byGeometry))
+}
+
 function alternatives(length: number, width: number, kerf: number, sizes: [number, number][]) {
   const job: Job = {
     material: 'Plywood',
@@ -55,12 +62,18 @@ function alternatives(length: number, width: number, kerf: number, sizes: [numbe
       expect([part.width, part.height]).toEqual(sizes[row])
       return part
     })
-    expect(pieces).toHaveLength(rectangles.length + sheet.offcuts.length)
-    expect(pieces).toEqual(expect.arrayContaining([...rectangles, ...sheet.offcuts]))
+    expectMatchingRectangles(pieces, [...rectangles, ...sheet.offcuts])
     return { layouts: [sheet], unplaced: sizes.map(() => 0) }
   })
   return { job, plans }
 }
+
+it('rejects a duplicated reported rectangle that hides a missing piece', () => {
+  const left = { x: 0, y: 0, width: 4, height: 6 }
+  const right = { x: 5, y: 0, width: 4, height: 6 }
+
+  expect(() => expectMatchingRectangles([left, right], [left, left])).toThrow()
+})
 
 it('trades a cut for a larger offcut only when waste is the priority', () => {
   const { job, plans } = alternatives(10, 10, 1, [
