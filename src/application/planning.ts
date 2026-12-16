@@ -16,17 +16,34 @@ function score(job: Job, candidate: Candidate) {
   let used = 0,
     area = 0,
     cuts = 0,
-    placed = 0
+    placed = 0,
+    largestOffcut = 0,
+    offcutCount = 0
   for (const sheet of candidate.layouts) {
     const stock = job.stock[sheet.stock]
     if (!stock) throw new Error('Unknown stock sheet.')
     area += stock.length * stock.width
     cuts += sheet.cuts.length
     placed += sheet.parts.length
+    offcutCount += sheet.offcuts.length
+    for (const piece of sheet.offcuts) {
+      largestOffcut = Math.max(largestOffcut, piece.width * piece.height)
+    }
     for (const part of sheet.parts) used += part.width * part.height
   }
   const missing = candidate.unplaced.reduce((sum, n) => sum + n, 0)
-  return { ...candidate, job, used, area, waste: area - used, cuts, placed, missing }
+  return {
+    ...candidate,
+    job,
+    used,
+    area,
+    waste: area - used,
+    cuts,
+    placed,
+    missing,
+    largestOffcut,
+    offcutCount,
+  }
 }
 export type Plan = ReturnType<typeof score>
 
@@ -43,7 +60,9 @@ export function choose(job: Job, candidates: Candidate[], priority: Project['pri
   return pool.reduce((a, b) => {
     const waste = a.waste - b.waste
     const cuts = a.cuts - b.cuts
-    return (priority === 'waste' ? waste || cuts : cuts || waste) <= 0 ? a : b
+    const reusable = b.largestOffcut - a.largestOffcut
+    const order = priority === 'waste' ? waste || reusable || cuts : cuts || waste || reusable
+    return (order || a.offcutCount - b.offcutCount) <= 0 ? a : b
   })
 }
 

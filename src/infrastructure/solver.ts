@@ -4,6 +4,7 @@ import {
   type StagedTree2D,
 } from '@0xdoublesharp/bin-packing-wasm/two-d/web'
 import type { Candidate, Layout } from '../application/planning'
+import { compact } from './compact'
 import type { Job } from '../application/project'
 
 function layout(tree: StagedTree2D, stock: number): Layout {
@@ -71,7 +72,14 @@ export function generate(job: Job) {
         if (!sheet) throw new Error('Missing sheet in solver output.')
         return layout(tree, Number(sheet.sheet_name))
       })
-      options.push({ layouts, unplaced: result.unplaced_quantities })
+      const unplaced = result.unplaced_quantities
+      options.push({ layouts, unplaced })
+      for (const axis of ['vertical', 'horizontal'] as const) {
+        const grouped = layouts.map((sheet) => compact(job, sheet, axis))
+        if (grouped.some((sheet, i) => sheet !== layouts[i])) {
+          options.push({ layouts: grouped, unplaced })
+        }
+      }
     }
   }
   return options
