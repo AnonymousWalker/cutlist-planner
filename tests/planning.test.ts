@@ -7,7 +7,6 @@ const input: Project = {
   version: 1,
   name: 'Test',
   priority: 'waste',
-  thickness: '3/4',
   kerf: '1/8',
   kerfEnabled: true,
   material: 'Stock',
@@ -52,7 +51,11 @@ describe('project input', () => {
   it('rejects unsupported project files and incomplete jobs', () => {
     expect(projectSchema.safeParse({ ...input, version: 2 }).success).toBe(false)
     expect(() => prepare({ ...input, panels: [] })).toThrow(/panel/)
-    expect(() => prepare({ ...input, thickness: '0' })).toThrow(/Thickness/)
+  })
+  it('opens older projects without retaining stock thickness', () => {
+    const draft = projectSchema.parse({ ...input, thickness: '3/4' })
+    expect(draft).toEqual(input)
+    expect(prepare(draft)).not.toHaveProperty('thickness')
   })
 })
 

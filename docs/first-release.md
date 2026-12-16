@@ -10,9 +10,9 @@ The codebase follows [Pragmatic Layered Architecture](adr/0002-pragmatic-layered
 
 - Use spreadsheet-style panel and stock tables with length, width and quantity. Give the app its own visual design for desktop and tablet use.
 - Use imperial measurements with **fractional inches** as the default. Show units on diagrams and printouts.
-- Set one material and thickness per project. Allow several stock sizes and respect the available quantity of each. Print the material and thickness with the plan.
+- Set one material per project. Allow several stock sizes and respect the available quantity of each. Print the material with the plan.
 - Make kerf optional. When enabled, default to **1/8 inch**. When disabled, allow no width for material lost to the cut.
-- Let users rotate a panel by 90° and choose grain along its length, along its width or unrestricted. Show stock grain with an arrow. Allow rotation by default and enforce the chosen grain direction even when that leaves a panel unplaced.
+- Let users rotate a panel by 90° and choose grain along its length, along its width or unrestricted. Each click cycles from Any to Vertical (width), Horizontal (length) and back to Any. Show stock grain with an arrow. Allow rotation by default and enforce the chosen grain direction even when that leaves a panel unplaced.
 
 ## Compare plans
 

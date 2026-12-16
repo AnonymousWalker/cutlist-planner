@@ -13,7 +13,6 @@ function expectMatchingRectangles(replayed: Rectangle[], reported: Rectangle[]) 
 function alternatives(length: number, width: number, kerf: number, sizes: [number, number][]) {
   const job: Job = {
     material: 'Plywood',
-    thickness: 48,
     kerf,
     stock: [{ length, width, quantity: 1 }],
     panels: sizes.map(([length, width]) => ({

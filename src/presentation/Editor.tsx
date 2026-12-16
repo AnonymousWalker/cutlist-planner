@@ -1,24 +1,27 @@
+import { useState } from 'react'
 import {
   ArrowLeftRight,
   ArrowUpDown,
   Check,
   Layers3,
   PanelsTopLeft,
-  Play,
+  Calculator,
   Plus,
-  RotateCw,
+  Move,
   SlidersHorizontal,
+  TriangleAlert,
   X,
 } from 'lucide-react'
 import type { Panel, Project, Stock } from '../application/project'
 
-const colors = ['#a9d3fa', '#a6dfca', '#ffce95', '#cbb9f8', '#f6b1b9', '#e8dc83']
+const colors = ['#91bcca', '#99c4ac', '#e9c990', '#b9b2d4', '#e4a792', '#ced091']
 export function color(i: number) {
   return colors[i % colors.length]
 }
 
 type EditorProps = {
   project: Project
+  unplaced: readonly number[]
   edit: (project: Project) => void
   calculate: () => void
   highlight: (row: number | null) => void
@@ -27,28 +30,50 @@ type EditorProps = {
   opening: boolean
 }
 
+const grainOptions = {
+  free: { label: 'Any', Icon: Move, next: 'width' },
+  width: { label: 'Vertical', Icon: ArrowUpDown, next: 'length' },
+  length: { label: 'Horizontal', Icon: ArrowLeftRight, next: 'free' },
+} as const
+
 function Grain({ panel, update }: { panel: Panel; update: (panel: Panel) => void }) {
-  const labels = { free: 'Free rotation', length: 'Grain along length', width: 'Grain along width' }
-  const Icon = { free: RotateCw, length: ArrowLeftRight, width: ArrowUpDown }[panel.grain]
+  const { label, Icon, next } = grainOptions[panel.grain]
   return (
-    <label className={'grain ' + panel.grain} title={labels[panel.grain]}>
+    <button
+      type="button"
+      className={'grain ' + panel.grain}
+      aria-label={panel.label + ' grain, ' + label}
+      title={label + ' grain. Change to ' + grainOptions[next].label}
+      onClick={() => update({ ...panel, grain: next })}
+    >
       <Icon size={15} />
-      <select
-        value={panel.grain}
-        aria-label={panel.label + ' grain'}
-        onChange={(e) => {
-          const grain = e.target.value
-          if (grain === 'free' || grain === 'length' || grain === 'width')
-            update({ ...panel, grain })
+    </button>
+  )
+}
+
+function Shortage({ index, message }: { index: number; message: string }) {
+  const [dismissed, setDismissed] = useState(false)
+  return (
+    <div className="shortage" onPointerEnter={() => setDismissed(false)}>
+      <button
+        type="button"
+        aria-label={`Panel ${index + 1} placement warning`}
+        aria-describedby={`shortage-${index}`}
+        onFocus={() => setDismissed(false)}
+        onClick={(event) => {
+          event.currentTarget.focus()
+          setDismissed(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setDismissed(true)
         }}
       >
-        {Object.entries(labels).map(([key, label]) => (
-          <option value={key} key={key}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+        <TriangleAlert aria-hidden="true" />
+      </button>
+      <span role="tooltip" id={`shortage-${index}`} hidden={dismissed}>
+        {message}
+      </span>
+    </div>
   )
 }
 
@@ -56,11 +81,13 @@ function Fields({
   row,
   index,
   type,
+  description,
   update,
 }: {
   row: Stock & { label: string }
   index: number
   type: string
+  description?: string | undefined
   update: (value: Partial<Stock & { label: string }>) => void
 }) {
   return (
@@ -68,6 +95,7 @@ function Fields({
       {(['label', 'length', 'width', 'quantity'] as const).map((field) => (
         <input
           key={field}
+          aria-describedby={description}
           aria-label={type + ' ' + (index + 1) + ' ' + field}
           placeholder={field === 'label' ? type : '–'}
           value={row[field]}
@@ -82,6 +110,7 @@ function Fields({
 
 export function Editor({
   project: p,
+  unplaced,
   edit,
   calculate,
   highlight,
@@ -135,11 +164,16 @@ export function Editor({
             onMouseEnter={() => highlight(i)}
             onMouseLeave={() => highlight(null)}
           >
-            <i style={{ background: color(i) }} />
+            {unplaced[i] ? (
+              <Shortage index={i} message={`${unplaced[i]} of ${row.quantity} unplaced`} />
+            ) : (
+              <i style={{ background: color(i) }} />
+            )}
             <Fields
               row={row}
               index={i}
               type="Panel"
+              description={unplaced[i] ? `shortage-${i}` : undefined}
               update={(data) => replace(i, { ...row, ...data })}
             />
             <Grain panel={row} update={(next) => replace(i, next)} />
@@ -210,38 +244,24 @@ export function Editor({
           <h2>Cut settings</h2>
         </div>
         <div className="settings-row">
-          <label>
-            Thickness
-            <span className="measure">
-              <input
-                value={p.thickness}
-                maxLength={24}
-                aria-label="Thickness"
-                onChange={(e) => edit({ ...p, thickness: e.target.value })}
-              />
-              in
-            </span>
+          <label className="kerf">
+            <input
+              type="checkbox"
+              checked={p.kerfEnabled}
+              onChange={(e) => edit({ ...p, kerfEnabled: e.target.checked })}
+            />
+            Saw kerf
           </label>
-          <div>
-            <label className="kerf">
-              <input
-                type="checkbox"
-                checked={p.kerfEnabled}
-                onChange={(e) => edit({ ...p, kerfEnabled: e.target.checked })}
-              />
-              Saw kerf
-            </label>
-            <span className="measure">
-              <input
-                value={p.kerf}
-                maxLength={24}
-                disabled={!p.kerfEnabled}
-                aria-label="Kerf"
-                onChange={(e) => edit({ ...p, kerf: e.target.value })}
-              />
-              in
-            </span>
-          </div>
+          <span className="measure">
+            <input
+              value={p.kerf}
+              maxLength={24}
+              disabled={!p.kerfEnabled}
+              aria-label="Kerf"
+              onChange={(e) => edit({ ...p, kerf: e.target.value })}
+            />
+            in
+          </span>
         </div>
         <div className="priority" role="group" aria-label="Optimization priority">
           {(['waste', 'cuts'] as const).map((value) => (
@@ -257,7 +277,7 @@ export function Editor({
           ))}
         </div>
         <button className="primary" disabled={busy || opening} type="submit">
-          <Play fill="currentColor" />
+          <Calculator />
           {busy ? 'Calculating…' : 'Calculate plan'}
         </button>
       </section>

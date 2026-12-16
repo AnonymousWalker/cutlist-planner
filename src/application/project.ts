@@ -19,7 +19,6 @@ export const projectSchema = z.object({
   stock: z.array(row).max(30),
   kerfEnabled: z.boolean(),
   kerf: dimension,
-  thickness: dimension,
   priority: z.enum(['waste', 'cuts']),
 })
 export type Project = z.infer<typeof projectSchema>
@@ -71,7 +70,6 @@ export function prepare(project: Project) {
     material: project.material.trim() || 'Sheet stock',
     stock: project.stock.map((row, i) => size(row, 'Sheet ' + (i + 1))),
     kerf: project.kerfEnabled ? measure(project.kerf, 'Kerf') : 0,
-    thickness: measure(project.thickness, 'Thickness'),
   }
 }
 export type Job = ReturnType<typeof prepare>

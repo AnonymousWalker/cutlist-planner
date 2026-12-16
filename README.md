@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram. Open **Panel and offcut dimensions** to read sizes and quantities for the selected sheet.
+Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram. Hover over a panel or offcut to see its dimensions. The printout lists sizes and quantities for each sheet.
 
 The planner tries to group panels on each sheet while keeping their grain orientation. **Least waste** breaks ties by preserving the largest single offcut, then by making fewer cuts. **Fewest cuts** breaks ties by waste, then by the largest offcut. Both modes prefer fewer offcuts if everything else ties.
 
@@ -42,7 +42,7 @@ The check runs Oxlint and Vitest, type-checks the application, builds it and lau
 
 ## Scaffold limits
 
-- One material and thickness per project. Grain runs along the stock length. Dimensions use exact 1/64-inch increments. The preview accepts up to 100 panel rows, 30 stock rows, 500 panels total, 500 copies per row and dimensions up to 1,000 inches.
+- One material per project. Grain runs along the stock length. Dimensions use exact 1/64-inch increments. The preview accepts up to 100 panel rows, 30 stock rows, 500 panels total, 500 copies per row and dimensions up to 1,000 inches.
 - With kerf enabled, both dimensions of each stock sheet must exceed twice the kerf. The solver samples a limited set of layouts. A different layout may save material or cuts. See the [validation report](docs/optimizer-validation.md).
 - Complete layouts always win. If all candidates are partial, the scaffold uses the first full-inventory result as a baseline and compares alternatives that leave the same panels unplaced. Ranking different subsets remains an open decision.
 - Drafts with changed inputs need recalculation before printing. The scaffold has no account, cloud sync or server fallback.

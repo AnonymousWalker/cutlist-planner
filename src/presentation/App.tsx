@@ -183,6 +183,7 @@ export function App({ plan, store }: { plan: Planner; store: ProjectStore }) {
       )}
       <main>
         <Editor
+          unplaced={current ? calculation.plan.unplaced : []}
           project={project}
           edit={edit}
           busy={busy}
