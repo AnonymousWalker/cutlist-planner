@@ -20,8 +20,10 @@ Every layout needs a valid [guillotine cut sequence](adr/0001-guillotine-cuts.md
 
 | Priority | First comparison | Tie-breaker |
 | --- | --- | --- |
-| **Least waste** (default) | Less wasted area | Fewer cuts |
-| **Fewest cuts** | Fewer cuts, even if another sheet is used | Less wasted area |
+| **Least waste** (default) | Less wasted area | Larger single offcut, then fewer cuts |
+| **Fewest cuts** | Fewer cuts, even if another sheet is used | Less wasted area, then a larger single offcut |
+
+If all comparisons tie, prefer fewer offcuts. Compare offcuts by area. Both priorities can select the same plan.
 
 Waste equals the total area of sheets used minus the area of panels placed. It includes kerf and offcuts. Untouched sheets contribute nothing. Show offcut dimensions so the user can judge what to keep.
 

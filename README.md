@@ -13,6 +13,8 @@ npm run dev
 
 Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram. Open **Panel and offcut dimensions** to read sizes and quantities for the selected sheet.
 
+The planner tries to group panels on each sheet while keeping their grain orientation. **Least waste** breaks ties by preserving the largest single offcut, then by making fewer cuts. **Fewest cuts** breaks ties by waste, then by the largest offcut. Both modes prefer fewer offcuts if everything else ties.
+
 The browser saves one working draft automatically. Use **Save as** to download a project before replacing it, or **Open** to transfer a project from another device. The file stores the inputs and settings. Reopening recalculates the layout, so keep a printout of the original sequence for a job in progress.
 
 ## Codebase
