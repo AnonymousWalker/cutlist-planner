@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('reads narrow pieces and offcuts without hovering and lists shortages in inches', async ({
-  page,
-}) => {
+test('prints narrow pieces and offcuts and lists shortages in inches', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('All 9 panels placed')).toBeVisible()
   for (const i of [5, 4, 3, 2]) await page.getByLabel('Remove panel ' + i).click()
@@ -11,20 +9,9 @@ test('reads narrow pieces and offcuts without hovering and lists shortages in in
   const calculate = page.getByRole('button', { name: 'Calculate plan' })
   await calculate.click()
   await expect(page.getByText('All 2 panels placed')).toBeVisible()
-  const dimensions = page.getByText('Panel and offcut dimensions')
-  await dimensions.focus()
-  await page.keyboard.press('Enter')
-  await expect(
-    page.getByRole('listitem').filter({ hasText: 'Side · 34 1/2″ × 1/2″ · Qty 2' }),
-  ).toBeVisible()
-  await expect(
-    page
-      .getByRole('listitem')
-      .filter({ hasText: /^Offcut · / })
-      .first(),
-  ).toBeVisible()
-
+  await expect(page.getByText('Panel and offcut dimensions')).toHaveCount(0)
   await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.paper .pieces')).toContainText('Offcut · ')
   await expect(page.locator('.paper .pieces')).toContainText('Side · 34 1/2″ × 1/2″ · Qty 2')
   await page.emulateMedia({ media: 'screen' })
   await page.getByLabel('Panel 1 length').fill('100"')

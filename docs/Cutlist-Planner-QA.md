@@ -168,9 +168,9 @@ Yes, user should be able to rotate their desired panel orientation
 
 ### Q16. Mixing materials
 
-Should the first release allow just one material and thickness per project, with separate jobs for 18 mm plywood and 6 mm backing?
+Should the first release allow just one material per project, with separate jobs for different materials?
 
-**Recommendation** — Yes. Label the material and thickness once for the whole project and show them on the printout. Allow different sheet sizes within that project. Add automatic grouping by material and thickness later.
+**Recommendation** — Yes. Label the material once for the whole project and show it on the printout. Allow different sheet sizes within that project. Add automatic grouping by material later.
 
 **Your answer**
 Yes.
@@ -222,7 +222,7 @@ If no suitable browser library passes the checks above, would an internet connec
 ### What we agreed in Round 3
 
 - Use imperial measurements first, with fractional inches as the default. Add metric later. When kerf is enabled, default to 1/8 inch.
-- Let users rotate panels and control grain orientation. Keep one material and thickness per project while allowing multiple stock sizes.
+- Let users rotate panels and control grain orientation. Keep one material per project while allowing multiple stock sizes.
 - Count kerf and offcuts as waste and exclude unused sheets. Show offcut dimensions.
 - Prefer complete plans. **Fewest cuts** may use an extra sheet to reduce cuts. Break ties in that mode by choosing less waste.
 

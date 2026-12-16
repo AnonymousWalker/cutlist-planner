@@ -12,7 +12,6 @@ export const example: Project = {
   ],
   material: 'Birch plywood',
   stock: [{ length: '96', width: '48', quantity: '2' }],
-  thickness: '3/4',
   kerfEnabled: true,
   kerf: '1/8',
   priority: 'waste',

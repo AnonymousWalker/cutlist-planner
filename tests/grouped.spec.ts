@@ -25,9 +25,8 @@ test('keeps one full-height offcut and stacks matching rails under both prioriti
     await page.getByRole('button', { name: 'Calculate plan' }).click()
     await expect(page.getByText('All 3 panels placed')).toBeVisible()
     await expect(page.locator('.summary strong').last()).toHaveText('5')
-    await page.getByText('Panel and offcut dimensions').click()
-    await expect(page.getByRole('list')).toContainText('Offcut · 55 7/8″ × 48″ · Qty 1')
-    await expect(page.getByRole('list')).toContainText('Small · 23″ × 4″ · Qty 2')
+    await expect(page.locator('.paper .pieces')).toContainText('Offcut · 55 7/8″ × 48″ · Qty 1')
+    await expect(page.locator('.paper .pieces')).toContainText('Small · 23″ × 4″ · Qty 2')
     await page.getByRole('button', { name: 'Cut list' }).click()
     await expect(page.locator('.workspace tbody tr')).toHaveCount(5)
   }
@@ -57,11 +56,12 @@ for (const priority of ['cuts', 'waste'] as const) {
     await expect(page.getByText('All 9 panels placed')).toBeVisible()
     await expect(page.locator('.summary strong').last()).toHaveText('12')
     await page.getByRole('button', { name: 'Cut list' }).click()
-    const cuts = page.locator('.workspace tbody tr')
-    await expect(cuts).toHaveCount(8)
-    await page.getByLabel('Next sheet').click()
-    await expect(cuts).toHaveCount(4)
-    await page.getByText('Panel and offcut dimensions').click()
-    await expect(page.getByRole('list')).toContainText('Offcut · 31 7/8″ × 24″ · Qty 1')
+    const sheets = page.locator('.workspace .sheet')
+    await expect(sheets).toHaveCount(2)
+    await expect(sheets.first().locator('tbody tr')).toHaveCount(8)
+    await expect(sheets.last().locator('tbody tr')).toHaveCount(4)
+    await expect(page.locator('.paper .pieces').last()).toContainText(
+      'Offcut · 31 7/8″ × 24″ · Qty 1',
+    )
   })
 }
