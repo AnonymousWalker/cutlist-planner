@@ -3,8 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.4.2",
   "engines": {
-    "node": ">=22.12"
+    "node": "24.x"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm"
+    }
   },
   "scripts": {
     "dev": "vite",
@@ -12,7 +18,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "check": "npm run lint && npm test && npm run build && npm run test:browser",
+    "check": "pnpm run lint && pnpm test && pnpm run build && pnpm run test:browser",
     "format": "prettier --write src tests lint .oxlintrc.json *.config.ts",
     "format:check": "prettier --check src tests lint .oxlintrc.json *.config.ts",
     "lint": "oxlint src"
