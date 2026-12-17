@@ -68,15 +68,25 @@ function Diagram({ plan, sheet, selected, highlight }: View & Selection) {
       {sheet.parts.map((part, i) => {
         const { x, y, width: w, height: h } = rect(part)
         const label = plan.job.panels[part.row]?.label ?? ''
-        const dims = size(part.width, part.height)
-        const vertical = h > w * 1.45
-        const space = vertical ? h : w,
-          depth = vertical ? w : h
-        const textSize = Math.min(
-          18,
-          space / (Math.max(label.length, dims.length) * 0.6 + 1),
-          depth / 2.9,
+        const horizontal = inches(part.width) + '″'
+        const vertical = inches(part.height) + '″'
+        const rotateLabel = h > w * 1.45
+        const span = rotateLabel ? h : w
+        const depth = rotateLabel ? w : h
+        const edgeSize = Math.min(
+          14,
+          Math.min(w, h) / 3.6,
+          w / (horizontal.length * 0.65 + 1),
+          h / (vertical.length * 0.65 + 1),
+          // Keep the two measurements clear of their shared corner.
+          Math.max(w / (horizontal.length * 0.65 + 3.5), h / (vertical.length * 0.65 + 3.5)),
         )
+        const inset = edgeSize * 0.85
+        const labelSize = Math.min(18, depth / 3, (span - 4 * edgeSize) / (label.length * 0.75 + 1))
+        // On narrow rails, shift the name just enough to clear the parallel dimension.
+        const clearance = Math.max(0, edgeSize * 1.7 + labelSize * 0.7 - depth / 2)
+        const labelX = x + w / 2 + (rotateLabel ? clearance : 0)
+        const labelY = y + h / 2 + (rotateLabel ? 0 : clearance)
         const active = selected === part.row
         return (
           <g
@@ -89,7 +99,7 @@ function Diagram({ plan, sheet, selected, highlight }: View & Selection) {
             opacity={selected === null || active ? 1 : 0.55}
           >
             <title>
-              {label} · {dims}
+              {label} · {horizontal} × {vertical}
             </title>
             <rect
               x={x}
@@ -101,15 +111,24 @@ function Diagram({ plan, sheet, selected, highlight }: View & Selection) {
               stroke={active ? '#005640' : '#415654'}
               strokeWidth={active ? 2.8 : 1.25}
             />
-            {textSize >= 9 && (
-              <g transform={`translate(${x + w / 2} ${y + h / 2}) rotate(${vertical ? -90 : 0})`}>
-                <text y={-textSize * 0.65} fontWeight="650" fontSize={textSize}>
-                  {label}
+            {edgeSize >= 8 && (
+              <g fontSize={edgeSize} fontWeight="500">
+                <text x={x + w / 2} y={y + inset}>
+                  {horizontal}
                 </text>
-                <text y={textSize * 0.65} fontSize={textSize * 0.9}>
-                  {dims}
+                <text transform={`translate(${x + inset} ${y + h / 2}) rotate(-90)`}>
+                  {vertical}
                 </text>
               </g>
+            )}
+            {labelSize >= 9 && (
+              <text
+                transform={`translate(${labelX} ${labelY}) rotate(${rotateLabel ? -90 : 0})`}
+                fontWeight="650"
+                fontSize={labelSize}
+              >
+                {label}
+              </text>
             )}
           </g>
         )
