@@ -269,3 +269,27 @@ test('panels highlight on hover and dragging moves the drawing until fit', async
   await page.getByLabel('Fit to view').click()
   await expect.poll(() => diagram.boundingBox()).toEqual(before)
 })
+
+test('keeps Calculate plan near the desktop edge while the tables scroll', async ({ page }) => {
+  const calculate = page.getByRole('button', { name: 'Calculate plan' })
+  const bottomGap = () =>
+    calculate.evaluate((button) => innerHeight - button.getBoundingClientRect().bottom)
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  for (const i of [5, 4, 3]) await page.getByLabel('Remove panel ' + i).click()
+  await expect(calculate).toBeInViewport({ ratio: 1 })
+  expect(await bottomGap()).toBeLessThanOrEqual(32)
+  for (const name of ['Panels', 'Stock sheets']) {
+    const inset = await page.getByRole('heading', { name, exact: true }).evaluate((heading) => {
+      const section = heading.closest('section')!
+      return heading.getBoundingClientRect().top - section.getBoundingClientRect().top
+    })
+    expect(inset).toBeLessThanOrEqual(36)
+  }
+  await page.setViewportSize({ width: 1280, height: 720 })
+  for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'Add panel' }).click()
+  const gap = await bottomGap()
+  await page.getByLabel('Sheet 1 width').scrollIntoViewIfNeeded()
+  await expect(page.getByLabel('Panel 1 width')).not.toBeInViewport()
+  await expect(calculate).toBeInViewport({ ratio: 1 })
+  expect(await bottomGap()).toEqual(gap)
+})

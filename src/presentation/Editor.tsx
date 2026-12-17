@@ -128,116 +128,118 @@ export function Editor({
         if (!opening) calculate()
       }}
     >
-      <section>
-        <div className="section-title">
-          <Layers3 />
-          <h2>Panels</h2>
-          <button
-            className="add"
-            type="button"
-            disabled={p.panels.length >= 100}
-            onClick={() =>
-              edit({
-                ...p,
-                panels: [
-                  ...p.panels,
-                  { label: '', length: '', width: '', quantity: '1', grain: 'free' },
-                ],
-              })
-            }
-          >
-            <Plus />
-            Add panel
-          </button>
-        </div>
-        <div className="grid panel columns">
-          <span>Label</span>
-          <span>Length (in)</span>
-          <span>Width (in)</span>
-          <span>Qty</span>
-          <span>Grain</span>
-        </div>
-        {p.panels.map((row, i) => (
-          <div
-            className={'grid panel row' + (selected === i ? ' selected' : '')}
-            key={i}
-            onMouseEnter={() => highlight(i)}
-            onMouseLeave={() => highlight(null)}
-          >
-            {unplaced[i] ? (
-              <Shortage index={i} message={`${unplaced[i]} of ${row.quantity} unplaced`} />
-            ) : (
-              <i style={{ background: color(i) }} />
-            )}
-            <Fields
-              row={row}
-              index={i}
-              type="Panel"
-              description={unplaced[i] ? `shortage-${i}` : undefined}
-              update={(data) => replace(i, { ...row, ...data })}
-            />
-            <Grain panel={row} update={(next) => replace(i, next)} />
+      <div className="editor-tables">
+        <section>
+          <div className="section-title">
+            <Layers3 />
+            <h2>Panels</h2>
             <button
+              className="add"
               type="button"
-              className="remove"
-              aria-label={'Remove panel ' + (i + 1)}
-              onClick={() => {
-                highlight(null)
-                edit({ ...p, panels: p.panels.filter((_, j) => i !== j) })
-              }}
-            >
-              <X />
-            </button>
-          </div>
-        ))}
-      </section>
-      <section>
-        <div className="section-title">
-          <PanelsTopLeft />
-          <h2>Stock sheets</h2>
-          <button
-            className="add"
-            type="button"
-            disabled={p.stock.length >= 30}
-            onClick={() => {
-              edit({ ...p, stock: [...p.stock, { length: '', width: '', quantity: '1' }] })
-            }}
-          >
-            <Plus />
-            Add sheet
-          </button>
-        </div>
-        <div className="grid stock columns">
-          <span>Material</span>
-          <span>Length (in)</span>
-          <span>Width (in)</span>
-          <span>Qty</span>
-        </div>
-        {p.stock.map((row, i) => (
-          <div className="grid stock row" key={i}>
-            <Fields
-              row={{ ...row, label: p.material }}
-              index={i}
-              type="Sheet"
-              update={({ label, ...data }) =>
+              disabled={p.panels.length >= 100}
+              onClick={() =>
                 edit({
                   ...p,
-                  material: label ?? p.material,
-                  stock: p.stock.with(i, { ...row, ...data }),
+                  panels: [
+                    ...p.panels,
+                    { label: '', length: '', width: '', quantity: '1', grain: 'free' },
+                  ],
                 })
               }
-            />
-            <button
-              type="button"
-              className="remove"
-              aria-label={'Remove sheet ' + (i + 1)}
-              onClick={() => edit({ ...p, stock: p.stock.filter((_, j) => i !== j) })}
             >
-              <X />
+              <Plus />
+              Add panel
             </button>
           </div>
-        ))}
-      </section>
+          <div className="grid panel columns">
+            <span>Label</span>
+            <span>Length (in)</span>
+            <span>Width (in)</span>
+            <span>Qty</span>
+            <span>Grain</span>
+          </div>
+          {p.panels.map((row, i) => (
+            <div
+              className={'grid panel row' + (selected === i ? ' selected' : '')}
+              key={i}
+              onMouseEnter={() => highlight(i)}
+              onMouseLeave={() => highlight(null)}
+            >
+              {unplaced[i] ? (
+                <Shortage index={i} message={`${unplaced[i]} of ${row.quantity} unplaced`} />
+              ) : (
+                <i style={{ background: color(i) }} />
+              )}
+              <Fields
+                row={row}
+                index={i}
+                type="Panel"
+                description={unplaced[i] ? `shortage-${i}` : undefined}
+                update={(data) => replace(i, { ...row, ...data })}
+              />
+              <Grain panel={row} update={(next) => replace(i, next)} />
+              <button
+                type="button"
+                className="remove"
+                aria-label={'Remove panel ' + (i + 1)}
+                onClick={() => {
+                  highlight(null)
+                  edit({ ...p, panels: p.panels.filter((_, j) => i !== j) })
+                }}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+        </section>
+        <section>
+          <div className="section-title">
+            <PanelsTopLeft />
+            <h2>Stock sheets</h2>
+            <button
+              className="add"
+              type="button"
+              disabled={p.stock.length >= 30}
+              onClick={() => {
+                edit({ ...p, stock: [...p.stock, { length: '', width: '', quantity: '1' }] })
+              }}
+            >
+              <Plus />
+              Add sheet
+            </button>
+          </div>
+          <div className="grid stock columns">
+            <span>Material</span>
+            <span>Length (in)</span>
+            <span>Width (in)</span>
+            <span>Qty</span>
+          </div>
+          {p.stock.map((row, i) => (
+            <div className="grid stock row" key={i}>
+              <Fields
+                row={{ ...row, label: p.material }}
+                index={i}
+                type="Sheet"
+                update={({ label, ...data }) =>
+                  edit({
+                    ...p,
+                    material: label ?? p.material,
+                    stock: p.stock.with(i, { ...row, ...data }),
+                  })
+                }
+              />
+              <button
+                type="button"
+                className="remove"
+                aria-label={'Remove sheet ' + (i + 1)}
+                onClick={() => edit({ ...p, stock: p.stock.filter((_, j) => i !== j) })}
+              >
+                <X />
+              </button>
+            </div>
+          ))}
+        </section>
+      </div>
       <section className="settings">
         <div className="section-title">
           <SlidersHorizontal />
