@@ -32,10 +32,10 @@ This check used integer eighths of an inch. It tested orientation locks, leaving
 
 ## Reproduce
 
-Use Node.js 20 or later and installed Chrome. Set `CHROME_PATH` for another Chromium executable. The experiment has its own locked dependencies and runs on a temporary loopback port.
+Use [the planner's Node.js and pnpm setup](../README.md#run-locally) and install Chrome. Set `CHROME_PATH` to use another Chromium executable. The experiment has its own `pnpm-lock.yaml` and runs on a temporary loopback port.
 
 ```sh
 cd experiments/optimizer
-npm ci --ignore-scripts
-npm test
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
 ```

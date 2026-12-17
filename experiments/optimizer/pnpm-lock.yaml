@@ -1,0 +1,33 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@0xdoublesharp/bin-packing-wasm':
+        specifier: 0.8.0
+        version: 0.8.0
+      playwright-core:
+        specifier: 1.66.0
+        version: 1.66.0
+
+packages:
+
+  '@0xdoublesharp/bin-packing-wasm@0.8.0':
+    resolution: {integrity: sha512-3Qw7vTATopk+siVUs3Rq+EwA427jcO6CSOHJiSeMU+pgfq2ZIjLqFl2tYjSZWv+O+mzhjZCXCI6H+d61aYtAnA==}
+    engines: {node: '>=18'}
+
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+snapshots:
+
+  '@0xdoublesharp/bin-packing-wasm@0.8.0': {}
+
+  playwright-core@1.66.0: {}

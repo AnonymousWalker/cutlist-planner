@@ -14,7 +14,7 @@ For example, when the user selects **Fewest cuts**, the application ranks comple
 
 ## Enforce dependencies
 
-Run `npm run lint` to check source dependencies. The check also runs in `npm run check` and on pull requests.
+Run `pnpm run lint` to check source dependencies. The check also runs in `pnpm run check` and on pull requests.
 
 - Only `src/main.tsx` wires presentation and infrastructure together.
 - Each layer can import its own modules and application modules. Use relative paths for local dependencies.

@@ -4,11 +4,11 @@ Cutlist Planner turns a list of rectangular panels and available sheets into a d
 
 ## Run locally
 
-Use Node.js 22.12 or later and npm. The scaffold was tested with Node.js 24.
+Use Node.js 24.x. Run `corepack enable pnpm` once to use the pnpm version pinned in [package.json](package.json).
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Open the local URL printed by Vite. Edit a panel, choose **Least waste** or **Fewest cuts**, then select **Calculate plan**. Use the grain control on a panel to allow rotation or lock its orientation. Hover a panel row to find its pieces in the diagram. Hover over a panel or offcut to see its dimensions. The printout lists sizes and quantities for each sheet.
@@ -34,11 +34,17 @@ Vite bundles the worker, WebAssembly and fonts into the static build. Once the o
 ## Verify and build
 
 ```sh
-npm run check
-npm run format:check
+pnpm run check
+pnpm run format:check
 ```
 
-The check runs Oxlint and Vitest, type-checks the application, builds it and launches Playwright against a temporary preview server on port 4173. Run `npm run lint` to check [layer boundaries](docs/adr/0002-pragmatic-layered-architecture.md#enforce-dependencies) separately. Install Chrome or point `CHROME_PATH` at a Chromium executable. To build without launching a browser, run `npm run build`. Serve the resulting `dist/` directory at the web root with WebAssembly files served as `application/wasm`.
+The check runs Oxlint and Vitest, type-checks the application, builds it and launches Playwright against a temporary preview server on port 4173. Run `pnpm run lint` to check [layer boundaries](docs/adr/0002-pragmatic-layered-architecture.md#enforce-dependencies) separately. Install Chrome or point `CHROME_PATH` at a Chromium executable. To build without launching a browser, run `pnpm run build`. Serve the resulting `dist/` directory at the web root with WebAssembly files served as `application/wasm`.
+
+## Deploy to Vercel
+
+Import the repository with the Vite preset and the repository root as the project directory. [vercel.json](vercel.json) uses Corepack to install the locked dependencies and build `dist/` with the pinned pnpm version. Leave the install and build overrides in the dashboard unset. The planner needs no environment variables.
+
+After deployment, calculate the sample cabinet to verify the worker and WebAssembly load.
 
 ## Scaffold limits
 
